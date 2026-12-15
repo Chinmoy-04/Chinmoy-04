@@ -34,10 +34,21 @@ jobs:
           path: profile/top-langs.svg
           token: ${{ secrets.STATS_PAT }}
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh project activity and SVGs
+        env:
+          GH_TOKEN: ${{ secrets.STATS_PAT }}
+        run: |
+          pip install pillow
+          python scripts/build_profile_svgs.py --fetch-activity
+
       - name: Commit cards
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add profile/*.svg
+          git add profile/*.svg profile/svg profile/activity.json
           git commit -m "Update README stats cards" || exit 0
           git push

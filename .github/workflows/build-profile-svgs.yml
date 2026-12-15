@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "scripts/build_profile_svgs.py"
+      - "scripts/stack_icons.json"
       - "profile/src/**"
 
 jobs:
