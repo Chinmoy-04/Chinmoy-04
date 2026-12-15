@@ -36,6 +36,7 @@ I work across **AI agents**, **on-device computer vision**, **RAG systems**, and
 - OCI 2025 Certified AI Foundations Associate · Google Data Analytics Professional Certificate
 
 **Currently focused on**
+
 - AI agents and agentic process automation (human-in-the-loop review, policy guardrails)
 - RAG evaluation, local knowledge graphs, and training-free industrial vision
 
