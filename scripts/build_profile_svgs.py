@@ -5,10 +5,7 @@ Writes, each in a -dark and a -light version, to profile/svg/:
   hero                 name lit up square by square (plus photo portrait, if any)
   about, stack, ...    full-width pixel section headings
   stack-board          the tech stack as a board of tiles that light up
-  project-<key>        one card per featured project, with its real commit history
-
-`--fetch-activity` first refreshes profile/activity.json (per-day commit counts
-for each project repo, last 52 weeks) from the GitHub API, using GH_TOKEN.
+  project-<key>        one card per featured project
 
 Every SVG is static and GitHub-safe: no script, no external fonts or images,
 CSS @keyframes only, each animation plays once and holds its last frame, and
@@ -18,21 +15,15 @@ every element IS the end state; animations only describe how it gets there.
 Standard library only. Pillow is needed only when profile/src/photo.jpg exists.
 """
 import base64
-import datetime
 import io
 import json
-import os
 import random
-import sys
-import time
-import urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
 PHOTO = ROOT / "profile" / "src" / "photo.jpg"
 OUT = ROOT / "profile" / "svg"
-ACTIVITY = ROOT / "profile" / "activity.json"
 ICONS = json.loads((Path(__file__).with_name("stack_icons.json")).read_text(encoding="utf-8"))
 
 # GitHub's own contribution colours (Primer --contribution-default-bgColor-0..4),
@@ -398,8 +389,6 @@ REPO_ICON = ("M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 
              "h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1"
              "v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1"
              "-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z")
-S_SIZE, S_GAP = 7, 2
-S_PITCH = S_SIZE + S_GAP
 PAD = 32
 
 
@@ -408,18 +397,9 @@ def text_w(text, size, k=0.58):
     return len(text) * size * k
 
 
-def strip_levels(days):
-    """Per-day counts -> 0..4 like GitHub: quartiles of the non-zero days."""
-    nz = sorted(d for d in days if d)
-    q = [nz[min(len(nz) - 1, int(len(nz) * f))] for f in (0.25, 0.5, 0.75)]
-    return [0 if d == 0 else 1 if d <= q[0] else 2 if d <= q[1] else 3 if d <= q[2] else 4 for d in days]
-
-
-def build_card(theme, p, act):
+def build_card(theme, p):
     delays = Delays()
     lv, body = theme["levels"], []
-    has_strip = act is not None
-    strip_x = WIDTH - PAD - (52 * S_PITCH - S_GAP)
 
     # Repo line, title, subtitle.
     body.append(f'<path transform="translate({PAD} 29)" d="{REPO_ICON}" fill="{theme["muted"]}"/>')
@@ -433,9 +413,9 @@ def build_card(theme, p, act):
     if p.get("sub"):
         body.append(f'<text x="{PAD}" y="124" class="sub">{escape(p["sub"])}</text>')
 
-    # Stack chips, wrapping before the strip.
+    # Stack chips.
     top = 160 if p.get("sub") else 124
-    x, y, max_x = PAD, top, (strip_x - 28 if has_strip else WIDTH - PAD)
+    x, y, max_x = PAD, top, WIDTH - PAD
     for i, name in enumerate(p["stack"]):
         w = text_w(name, 14, 0.6) + 28
         if x + w > max_x:
@@ -457,33 +437,6 @@ def build_card(theme, p, act):
         body.append(f'<g class="tx {delays(0.2 + len(p["stack"]) * 0.07)}">' + "".join(parts) + "</g>")
         bottom = y + 6
 
-    # Real commit activity: one column per week, Sunday at the top, like the profile graph.
-    if has_strip:
-        sy = top + 12
-        levels = strip_levels(act["days"])
-        week0 = datetime.date.fromtimestamp(act["week0"])
-        last_x, months = -99, []
-        for w in range(52):
-            day = week0 + datetime.timedelta(days=7 * w)
-            prev = week0 + datetime.timedelta(days=7 * (w - 1))
-            if (w == 0 or day.month != prev.month) and w - last_x >= 3 and w <= 49:
-                months.append(f'<text x="{strip_x + w * S_PITCH}" y="{sy - 9}">{day.strftime("%b")}</text>')
-                last_x = w
-        body.append(f'<g class="axis">{"".join(months)}</g>')
-        body.append(f'<defs><pattern id="s" x="{strip_x}" y="{sy}" width="{S_PITCH}" height="{S_PITCH}" '
-                    f'patternUnits="userSpaceOnUse"><rect width="{S_SIZE}" height="{S_SIZE}" rx="1.5" '
-                    f'fill="{lv[0]}"/></pattern></defs>'
-                    f'<rect x="{strip_x}" y="{sy}" width="{52 * S_PITCH - S_GAP}" height="{7 * S_PITCH - S_GAP}" fill="url(#s)"/>')
-        for i, level in enumerate(levels[:364]):
-            if level:
-                w, r = divmod(i, 7)
-                d = delays(0.3 + w * 0.022 + r * 0.006)
-                body.append(cell(strip_x + w * S_PITCH, sy + r * S_PITCH, S_SIZE, f"l{level} n {d}", rx=1.5))
-        total = sum(act["days"])
-        body.append(f'<text x="{WIDTH - PAD}" y="{sy + 7 * S_PITCH + 22}" class="axis end tx {delays(1.4)}">'
-                    f'{total} commit{"s" if total != 1 else ""} in the last year</text>')
-        bottom = max(bottom, sy + 7 * S_PITCH + 22)
-
     H = bottom + PAD
     frame = (f'<rect x=".5" y=".5" width="{WIDTH - 1}" height="{H - 1}" rx="12" fill="none" '
              f'stroke="{theme["border"]}"/>')
@@ -498,50 +451,15 @@ def build_card(theme, p, act):
         f".chipt{{font-size:14px;font-weight:600;text-anchor:middle;fill:{lv[4]}}}"
         f".mv{{font-size:22px;font-weight:700;fill:{theme['fg']}}}"
         f".ml{{font-size:15px;fill:{theme['muted']}}}"
-        f".axis{{font-size:12px;fill:{theme['muted']}}}.end{{text-anchor:end}}"
         + POP_CSS
     )
     alt = f"{p['title']}{': ' + p['sub'] if p.get('sub') else ''}. Stack: {', '.join(p['stack'])}."
     if p.get("metrics"):
         alt += " " + ", ".join(f"{v} {l}" for v, l in p["metrics"]) + "."
-    if has_strip:
-        alt += f" {sum(act['days'])} commits in the last year."
     return svg_open(WIDTH, H, alt) + style(theme, extra, delays) + frame + "".join(body) + "</svg>"
 
 
-# ---------------------------------------------------------------- activity data
-def fetch_activity():
-    """Per-day commit counts for each project repo over the last 52 weeks, from the GitHub API.
-
-    The stats endpoint answers 202 while GitHub computes the numbers; retry a few times.
-    A repo with no commits in the window (or no data) gets no entry, and so no strip.
-    """
-    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "profile-svgs"}
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    out = {}
-    for p in PROJECTS:
-        url = f"https://api.github.com/repos/{p['repo']}/stats/commit_activity"
-        data = []
-        for _ in range(8):
-            with urllib.request.urlopen(urllib.request.Request(url, headers=headers)) as r:
-                if r.status == 200:
-                    data = json.load(r)
-                    break
-            time.sleep(4)
-        days = [d for week in data for d in week["days"]]
-        if len(days) == 364 and sum(days):
-            out[p["repo"]] = {"week0": data[0]["week"], "days": days}
-        print(f"  activity {p['repo']}: {sum(days) if days else 'no data'}")
-    ACTIVITY.write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
-
-
 def main():
-    if "--fetch-activity" in sys.argv:
-        fetch_activity()
-    activity = json.loads(ACTIVITY.read_text(encoding="utf-8")) if ACTIVITY.exists() else {}
-
     OUT.mkdir(parents=True, exist_ok=True)
     photo = None
     if PHOTO.exists():
@@ -557,7 +475,7 @@ def main():
             files[f"{key}-{name}.svg"] = build_heading(theme, text, labels[key])
         files[f"stack-board-{name}.svg"] = build_stack(theme)
         for p in PROJECTS:
-            files[f"project-{p['key']}-{name}.svg"] = build_card(theme, p, activity.get(p["repo"]))
+            files[f"project-{p['key']}-{name}.svg"] = build_card(theme, p)
         for fname, svg in files.items():
             (OUT / fname).write_text(svg, encoding="utf-8", newline="\n")
             print(f"  {fname:30} {len(svg.encode()) / 1024:6.1f} KB")
