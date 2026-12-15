@@ -167,12 +167,15 @@ def build_hero(theme, photo):
     lv = theme["levels"]
 
     # Letters, and one clear cell of halo around each word's bounding box.
+    # Beside the photo the words are left-aligned; with no photo each is centred.
     letters, clear = [], set()
     for word, top in WORDS:
         cells, width = text_cells(word)
-        letters += [(NAME_COL + c, top + r, r) for c, r in cells]
-        clear |= {(c, r) for c in range(NAME_COL - 1, NAME_COL + width + 1)
+        col = NAME_COL if photo else (COLS - width) // 2
+        letters += [(col + c, top + r, r) for c, r in cells]
+        clear |= {(c, r) for c in range(col - 1, col + width + 1)
                   for r in range(top - 1, top + 8)}
+    first_col = min(c for c, _, _ in letters)
     in_photo = lambda c, r: photo and PHOTO_COL <= c < PHOTO_COL + PHOTO_N and PHOTO_ROW <= r < PHOTO_ROW + PHOTO_N
 
     body = []
@@ -186,7 +189,7 @@ def build_hero(theme, photo):
 
     # Name: lights up square by square, column-major like the real graph.
     for c, r, row in letters:
-        k = (c - NAME_COL) * 7 + row
+        k = (c - first_col) * 7 + row
         body.append(cell(c * PITCH, r * PITCH, SIZE, f"l4 t {delays(1.1 + k * 0.0045)}"))
 
     extra = (
