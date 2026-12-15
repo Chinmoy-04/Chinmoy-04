@@ -1,10 +1,9 @@
 <div align="center">
-  <h1>Chinmoy Jyoti Bora</h1>
-  <p>
-    <a href="https://github.com/Chinmoy-04">
-      <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=20&duration=3500&pause=800&color=58A6FF&center=true&vCenter=true&width=640&lines=AI+Agents+%C2%B7+Computer+Vision+%C2%B7+RAG;Edge+models+on+real+hardware;Agentic+automation+you+can+review+and+trust" alt="AI Agents · Computer Vision · RAG" />
-    </a>
-  </p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/svg/hero-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./profile/svg/hero-light.svg" />
+    <img src="./profile/svg/hero-light.svg" width="100%" alt="Chinmoy Jyoti Bora · AI Agents · Computer Vision · RAG" />
+  </picture>
   <p>
     <strong>I build AI agents and agentic process automation, train compact vision models for real hardware, and turn messy data into systems you can query, evaluate, and trust.</strong>
   </p>
@@ -19,7 +18,13 @@
 
 ---
 
-## About
+<h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/svg/about-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./profile/svg/about-light.svg" />
+    <img src="./profile/svg/about-light.svg" alt="About" />
+  </picture>
+</h2>
 
 Dual-degree **M.Sc. in AI and Data Science** at [TH Deggendorf](https://www.th-deg.de/) and the [University of South Bohemia](https://www.jcu.cz/en) (current GPA Ø 2.0). Previously **B.Sc. Information Technology** at [St. Xavier’s College, Mumbai](https://xaviers.edu/).
 
@@ -31,12 +36,19 @@ I work across **AI agents**, **on-device computer vision**, **RAG systems**, and
 - OCI 2025 Certified AI Foundations Associate · Google Data Analytics Professional Certificate
 
 **Currently focused on**
+
 - AI agents and agentic process automation (human-in-the-loop review, policy guardrails)
 - RAG evaluation, local knowledge graphs, and training-free industrial vision
 
 ---
 
-<h2 align="center">Tech stack</h2>
+<h2 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/svg/stack-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./profile/svg/stack-light.svg" />
+    <img src="./profile/svg/stack-light.svg" alt="Tech stack" />
+  </picture>
+</h2>
 
 <table width="100%">
   <tr>
@@ -101,7 +113,13 @@ I work across **AI agents**, **on-device computer vision**, **RAG systems**, and
 
 ---
 
-## Featured projects
+<h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/svg/projects-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./profile/svg/projects-light.svg" />
+    <img src="./profile/svg/projects-light.svg" alt="Featured projects" />
+  </picture>
+</h2>
 
 ### SubspaceAD
 
@@ -169,7 +187,13 @@ Binary image classifier (reusable vs. non-reusable containers) for the Kaggle **
 
 ---
 
-<h2 align="center">GitHub stats</h2>
+<h2 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/svg/stats-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./profile/svg/stats-light.svg" />
+    <img src="./profile/svg/stats-light.svg" alt="GitHub stats" />
+  </picture>
+</h2>
 
 <table width="100%">
   <tr>

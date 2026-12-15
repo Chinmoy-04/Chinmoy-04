@@ -1,0 +1,35 @@
+name: Build profile SVGs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_profile_svgs.py"
+      - "profile/src/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build SVGs
+        run: |
+          pip install pillow
+          python scripts/build_profile_svgs.py
+
+      - name: Commit SVGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile/svg
+          git commit -m "Rebuild profile SVGs" || exit 0
+          git pull --rebase
+          git push
